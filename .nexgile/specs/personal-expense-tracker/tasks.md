@@ -9,6 +9,7 @@
     - _Files: index.html, styles.css, app.js, README.md, .gitignore, e2e/.gitkeep, tests/storage.test.js_
     - _Verify: node --test tests/storage.test.js_
     - _Area: setup_
+    - _Issue: #16_
 
 - [ ] 2. Add an expense
   - [ ] 2.1 Build the add form with validation and saving
@@ -21,6 +22,7 @@
     - _Files: index.html, app.js, styles.css, tests/add.test.js_
     - _Verify: node --test tests/add.test.js_
     - _Area: ui_
+    - _Issue: #17_
 
 - [ ] 3. See the expenses and this month's total
   - [ ] 3.1 Build the total card and the expense list
@@ -33,6 +35,7 @@
     - _Files: index.html, app.js, styles.css, tests/list.test.js_
     - _Verify: node --test tests/list.test.js_
     - _Area: ui_
+    - _Issue: #18_
 
 - [ ] 4. Delete an expense
   - [ ] 4.1 Build the Delete button on each expense
@@ -45,6 +48,7 @@
     - _Files: app.js, styles.css, tests/delete.test.js_
     - _Verify: node --test tests/delete.test.js_
     - _Area: ui_
+    - _Issue: #19_
 
 - [ ] 5. Open the app
   - [ ] 5.1 Wire the page at `/` and its keyboard use
@@ -56,3 +60,4 @@
     - _Files: index.html, app.js, tests/open.test.js_
     - _Verify: node --test tests/open.test.js_
     - _Area: ui_
+    - _Issue: #20_
