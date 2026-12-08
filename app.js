@@ -17,6 +17,14 @@ const STORAGE_ERROR_MESSAGE = 'Your browser could not save your expenses';
 const CATEGORIES = ['Food', 'Travel', 'Bills', 'Other'];
 
 /**
+ * Month names for the total card's month label.
+ */
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/**
  * The validation messages, in the order the design checks them.
  */
 const VALIDATION_MESSAGES = {
@@ -183,17 +191,163 @@ function addExpense(expenses, values) {
 }
 
 /**
- * Re-render the total and the list after a change. The rendering itself
- * belongs to a later task; when those functions exist they are called.
+ * Format a number as a currency amount with a plain `$` symbol and two
+ * decimals (Requirement 2.1).
+ * @param {number} value
+ * @returns {string}
+ */
+function formatAmount(value) {
+  const amount = Number(value);
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return '$' + safe.toFixed(2);
+}
+
+/**
+ * Return the `YYYY-MM` month key of a date string, or null when the date
+ * cannot be read.
+ * @param {string} date
+ * @returns {string|null}
+ */
+function monthKey(date) {
+  if (typeof date !== 'string') {
+    return null;
+  }
+  const match = /^(\d{4})-(\d{2})/.exec(date.trim());
+  return match ? match[1] + '-' + match[2] : null;
+}
+
+/**
+ * Return the `YYYY-MM` key of the current calendar month in the browser's
+ * time zone.
+ * @param {Date} [now]
+ * @returns {string}
+ */
+function currentMonthKey(now) {
+  const d = now instanceof Date ? now : new Date();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  return d.getFullYear() + '-' + month;
+}
+
+/**
+ * Sum the amounts of the expenses whose date falls in the current calendar
+ * month (Requirement 2.2). Expenses outside the month are left out.
+ * @param {Array<object>} expenses
+ * @param {Date} [now]
+ * @returns {number}
+ */
+function sumThisMonth(expenses, now) {
+  const key = currentMonthKey(now);
+  return (Array.isArray(expenses) ? expenses : []).reduce(function (total, expense) {
+    if (!expense || monthKey(expense.date) !== key) {
+      return total;
+    }
+    const amount = Number(expense.amount);
+    return Number.isFinite(amount) ? total + amount : total;
+  }, 0);
+}
+
+/**
+ * Sort a copy of the expenses by date descending, then by createdAt
+ * descending, so the newest comes first and a later-added expense with the
+ * same date sits above an earlier one (Requirements 2.3, 2.4).
+ * @param {Array<object>} expenses
+ * @returns {Array<object>}
+ */
+function sortExpenses(expenses) {
+  return (Array.isArray(expenses) ? expenses.slice() : []).sort(function (a, b) {
+    const dateA = a && a.date != null ? String(a.date) : '';
+    const dateB = b && b.date != null ? String(b.date) : '';
+    if (dateA !== dateB) {
+      return dateA < dateB ? 1 : -1;
+    }
+    const createdA = Number(a && a.createdAt) || 0;
+    const createdB = Number(b && b.createdAt) || 0;
+    return createdB - createdA;
+  });
+}
+
+/**
+ * Render the total spent this month into the total card (Requirements 2.1,
+ * 2.2, 2.7). With no expenses it shows `$0.00`.
+ * @param {Array<object>} expenses
+ * @param {Date} [now]
+ */
+function renderTotal(expenses, now) {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const el = document.getElementById('total-amount');
+  if (el) {
+    el.textContent = formatAmount(sumThisMonth(expenses, now));
+  }
+  const monthEl = document.getElementById('total-month');
+  if (monthEl) {
+    const d = now instanceof Date ? now : new Date();
+    monthEl.textContent = MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
+  }
+}
+
+/**
+ * Render the expense list, newest first, each row showing its amount,
+ * category and date (Requirements 2.3, 2.4, 2.5). With no expenses it shows
+ * "No expenses yet" (Requirement 2.7).
+ * @param {Array<object>} expenses
+ */
+function renderList(expenses) {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const list = document.getElementById('expense-list');
+  const emptyState = document.getElementById('empty-state');
+  const sorted = sortExpenses(expenses);
+
+  if (list) {
+    list.textContent = '';
+    sorted.forEach(function (expense) {
+      const row = document.createElement('li');
+      row.className = 'expense-row';
+      if (expense && expense.id != null) {
+        row.setAttribute('data-id', String(expense.id));
+      }
+
+      const details = document.createElement('div');
+      details.className = 'expense-row__details';
+
+      const category = document.createElement('span');
+      category.className = 'expense-row__category';
+      category.textContent = expense && expense.category != null ? String(expense.category) : '';
+
+      const date = document.createElement('span');
+      date.className = 'expense-row__date';
+      date.textContent = expense && expense.date != null ? String(expense.date) : '';
+
+      const amount = document.createElement('span');
+      amount.className = 'expense-row__amount';
+      amount.textContent = formatAmount(expense ? expense.amount : 0);
+
+      details.appendChild(category);
+      details.appendChild(date);
+      row.appendChild(details);
+      row.appendChild(amount);
+      list.appendChild(row);
+    });
+  }
+
+  if (emptyState) {
+    if (sorted.length === 0) {
+      emptyState.textContent = 'No expenses yet';
+    }
+    emptyState.hidden = sorted.length > 0;
+  }
+}
+
+/**
+ * Re-render the total and the list after a change (Requirement 2.6).
  * @param {Array<object>} expenses
  */
 function renderAll(expenses) {
-  if (typeof renderTotal === 'function') {
-    renderTotal(expenses);
-  }
-  if (typeof renderList === 'function') {
-    renderList(expenses);
-  }
+  renderTotal(expenses);
+  renderList(expenses);
 }
 
 /**
@@ -259,6 +413,11 @@ function initPage() {
   if (typeof document === 'undefined') {
     return;
   }
+
+  /* Load the saved expenses and render the total and the list on open
+     (Requirements 2.3, 2.7, 4.2). */
+  renderAll(loadExpenses());
+
   const form = document.getElementById('expense-form');
   if (!form) {
     return;
@@ -284,6 +443,14 @@ if (typeof module !== 'undefined' && module.exports) {
     createExpense,
     addExpense,
     handleSave,
+    formatAmount,
+    monthKey,
+    currentMonthKey,
+    sumThisMonth,
+    sortExpenses,
+    renderTotal,
+    renderList,
+    renderAll,
   };
 }
 
@@ -301,6 +468,14 @@ if (typeof window !== 'undefined') {
     createExpense,
     addExpense,
     handleSave,
+    formatAmount,
+    monthKey,
+    currentMonthKey,
+    sumThisMonth,
+    sortExpenses,
+    renderTotal,
+    renderList,
+    renderAll,
   };
 }
 
