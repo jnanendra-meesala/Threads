@@ -11,8 +11,8 @@
     - _Area: setup_
     - _Issue: #16_
 
-- [ ] 2. Add an expense
-  - [ ] 2.1 Build the add form with validation and saving
+- [x] 2. Add an expense
+  - [x] 2.1 Build the add form with validation and saving
     - Build the add form in `index.html` and its logic in `app.js`: the amount field, the category selector with exactly Food, Travel, Bills and Other, the date field and the Save button, each with a label.
     - On Save, validate in the design's order (amount empty → "Enter an amount"; amount not a number greater than zero → "Enter an amount greater than zero"; date empty → "Pick a date"; no category → "Pick a category"), show the message and add nothing on the first failure; when all three are valid, add the expense with a unique `id` and a `createdAt`, save the list to localStorage, re-render the total and the list, and clear the form.
     - Style the form in `styles.css` in the style of `## Look and feel`: one row of amount, category and date with Save at the end on a desktop, stacked with a full-width Save button on a phone, with hover, focus, pressed and disabled states.
