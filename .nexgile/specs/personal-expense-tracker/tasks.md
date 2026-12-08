@@ -37,8 +37,8 @@
     - _Area: ui_
     - _Issue: #18_
 
-- [ ] 4. Delete an expense
-  - [ ] 4.1 Build the Delete button on each expense
+- [x] 4. Delete an expense
+  - [x] 4.1 Build the Delete button on each expense
     - Add a Delete button to each expense row in `app.js`; clicking it removes that expense by `id`, saves the list to localStorage, and re-renders the total and the list so the deleted expense is left out of both and does not come back after a reload.
     - Offer no way to change an expense after it is added.
     - Style the Delete button in `styles.css` in the style of `## Look and feel`: small, outlined in the Error colour, filled on hover, with a visible focus ring.
