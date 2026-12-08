@@ -24,8 +24,8 @@
     - _Area: ui_
     - _Issue: #17_
 
-- [ ] 3. See the expenses and this month's total
-  - [ ] 3.1 Build the total card and the expense list
+- [x] 3. See the expenses and this month's total
+  - [x] 3.1 Build the total card and the expense list
     - Build the total card and the expense list in `index.html` and `app.js`: `renderTotal()` sums only the expenses whose date falls in the current calendar month and shows it with a currency symbol and two decimals (`0.00` with no expenses); `renderList()` sorts by date descending then `createdAt` descending and shows each expense's amount, category and date; with no expenses it shows "No expenses yet".
     - Load the saved expenses from localStorage when the page opens and render the total and the list; re-render both after an expense is added.
     - Style the total card and the list rows in `styles.css` in the style of `## Look and feel`: the total in large type with the month label, list rows with a thin divider, the amount bold on the right and the category and date muted on the left.
