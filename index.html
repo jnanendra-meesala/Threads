@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Expense Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="total-card" aria-labelledby="total-heading">
+      <h1 id="total-heading" class="total-card__label">Spent this month</h1>
+      <p class="total-card__amount" id="total-amount">$0.00</p>
+    </section>
+
+    <section class="add-card" aria-labelledby="add-heading">
+      <h2 id="add-heading" class="add-card__heading">Add an expense</h2>
+      <form id="expense-form" class="add-form" novalidate>
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input type="number" id="amount" name="amount" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="">Select a category</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Bills">Bills</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date">
+        </div>
+        <button type="submit" class="btn btn--primary" id="save-button">Save</button>
+      </form>
+      <p class="form-message" id="form-message" role="alert" aria-live="polite"></p>
+    </section>
+
+    <section class="list-card" aria-labelledby="list-heading">
+      <h2 id="list-heading" class="list-card__heading">Expenses</h2>
+      <ul class="expense-list" id="expense-list"></ul>
+      <p class="empty-state" id="empty-state">No expenses yet</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
