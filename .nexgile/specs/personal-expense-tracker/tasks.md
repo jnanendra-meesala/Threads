@@ -50,8 +50,8 @@
     - _Area: ui_
     - _Issue: #19_
 
-- [ ] 5. Open the app
-  - [ ] 5.1 Wire the page at `/` and its keyboard use
+- [x] 5. Open the app
+  - [x] 5.1 Wire the page at `/` and its keyboard use
     - Make `index.html` the page served at `/`, showing the total at the top, the add form and the list with no sign-in step, and wire `app.js` so it loads and renders on page open.
     - Label the amount, category and date fields and make the form and the list usable with the keyboard alone (tab order, Enter to save, Enter or Space on Delete).
     - Add `tests/open.test.js` checking that the page's markup holds the total, the form and the list, that every field has a label, and that the page has no sign-in element.
