@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "name": "Personal Expense Tracker",
+  "source": "greenfield",
+  "builtFrom": [
+    ".nexgile/specs/personal-expense-tracker/design.md"
+  ],
+  "components": [
+    {
+      "name": "Buttons",
+      "notes": "the primary Save button is filled with Primary and white text; on hover it darkens, on focus it shows a visible outline, on press it darkens further, and when disabled it is greyed out. Delete buttons are small, outlined in Error colour, and turn filled on hover. Fields: white with a 1px border in a light grey, a visible focus ring in Primary, and a label above each. The list is a set of rows with a thin divider, the amount on the right in bold, the category and date on the left in muted text."
+    }
+  ]
+}
