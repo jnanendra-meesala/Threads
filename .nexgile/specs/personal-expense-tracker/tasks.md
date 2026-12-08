@@ -1,7 +1,7 @@
 # Tasks: Personal Expense Tracker
 
-- [ ] 1. Project setup
-  - [ ] 1.1 Create the page skeleton, shared styles and test setup
+- [x] 1. Project setup
+  - [x] 1.1 Create the page skeleton, shared styles and test setup
     - Create `index.html` with the page structure (a total card at the top, an add form with amount, category and date fields and a Save button, and an empty expense list), linking `styles.css` and `app.js`; create `styles.css` with the colours, font, spacing and corner radius of `## Look and feel` as CSS variables on `:root`; create `app.js` with the storage module (`loadExpenses()`, `saveExpenses()`) over the localStorage key `expenses`, wrapped so a storage error never breaks the page.
     - Add `README.md` with the commands of `## Build and run`, a `.gitignore` that includes `.env`, and an `e2e/` folder holding a `.gitkeep` that `node --test` leaves out.
     - Add `tests/storage.test.js` with a small in-memory localStorage stub, checking that a missing key loads as an empty array, that a saved array loads back, and that an unparseable value loads as an empty array.
