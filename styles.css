@@ -12,6 +12,7 @@
   --color-border: #D9E2EC;
   --color-primary-hover: #1D4ED8;
   --color-primary-active: #1E40AF;
+  --color-error-active: #B91C1C;
   --color-disabled: #CBD2D9;
 
   /* Font */
@@ -162,6 +163,33 @@ body {
   background: var(--color-disabled);
   border-color: var(--color-disabled);
   cursor: not-allowed;
+}
+
+.btn--delete {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  padding: 4px var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  flex: 0 0 auto;
+}
+
+.btn--delete:hover {
+  background: var(--color-error);
+  color: #FFFFFF;
+}
+
+.btn--delete:active {
+  background: var(--color-error-active);
+  border-color: var(--color-error-active);
+  color: #FFFFFF;
+}
+
+.btn--delete:focus-visible {
+  outline: 3px solid var(--color-error);
+  outline-offset: 2px;
 }
 
 .form-message {

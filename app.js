@@ -191,6 +191,24 @@ function addExpense(expenses, values) {
 }
 
 /**
+ * Remove the expense with the given id from the list and persist the
+ * result (Requirements 3.2, 3.4). The list is not mutated.
+ * @param {Array<object>} expenses the current list
+ * @param {string} id the id of the expense to remove
+ * @returns {{expenses: Array<object>, removed: boolean, saved: boolean}}
+ */
+function deleteExpense(expenses, id) {
+  const list = Array.isArray(expenses) ? expenses : [];
+  const target = String(id);
+  const next = list.filter(function (expense) {
+    return !(expense && expense.id != null && String(expense.id) === target);
+  });
+  const removed = next.length !== list.length;
+  const saved = removed ? persistExpenses(next) : true;
+  return { expenses: next, removed: removed, saved: saved };
+}
+
+/**
  * Format a number as a currency amount with a plain `$` symbol and two
  * decimals (Requirement 2.1).
  * @param {number} value
@@ -325,10 +343,23 @@ function renderList(expenses) {
       amount.className = 'expense-row__amount';
       amount.textContent = formatAmount(expense ? expense.amount : 0);
 
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn--delete';
+      remove.textContent = 'Delete';
+      if (expense && expense.id != null) {
+        remove.setAttribute('data-id', String(expense.id));
+      }
+      remove.setAttribute(
+        'aria-label',
+        'Delete ' + (expense && expense.category != null ? String(expense.category) : 'expense')
+      );
+
       details.appendChild(category);
       details.appendChild(date);
       row.appendChild(details);
       row.appendChild(amount);
+      row.appendChild(remove);
       list.appendChild(row);
     });
   }
@@ -407,7 +438,22 @@ function handleSave(form) {
 }
 
 /**
- * Wire the add form to the Save handler.
+ * Handle a Delete click: remove the expense by id, save the list and
+ * re-render the total and the list so the deleted expense is left out of
+ * both (Requirements 3.2, 3.3, 3.4).
+ * @param {string} id
+ * @returns {object|null} the delete result, or null when nothing matched.
+ */
+function handleDelete(id) {
+  const result = deleteExpense(loadExpenses(), id);
+  if (result.removed) {
+    renderAll(result.expenses);
+  }
+  return result.removed ? result : null;
+}
+
+/**
+ * Wire the add form to the Save handler and the list to the Delete buttons.
  */
 function initPage() {
   if (typeof document === 'undefined') {
@@ -417,6 +463,26 @@ function initPage() {
   /* Load the saved expenses and render the total and the list on open
      (Requirements 2.3, 2.7, 4.2). */
   renderAll(loadExpenses());
+
+  /* One delegated listener on the list handles every row's Delete button,
+     including rows rendered later (Requirement 3.1). */
+  const list = document.getElementById('expense-list');
+  if (list && typeof list.addEventListener === 'function') {
+    list.addEventListener('click', function (event) {
+      const target = event && event.target;
+      if (!target || typeof target.closest !== 'function') {
+        return;
+      }
+      const button = target.closest('.btn--delete');
+      if (!button || !list.contains(button)) {
+        return;
+      }
+      const id = button.getAttribute('data-id');
+      if (id != null) {
+        handleDelete(id);
+      }
+    });
+  }
 
   const form = document.getElementById('expense-form');
   if (!form) {
@@ -442,7 +508,9 @@ if (typeof module !== 'undefined' && module.exports) {
     validateExpense,
     createExpense,
     addExpense,
+    deleteExpense,
     handleSave,
+    handleDelete,
     formatAmount,
     monthKey,
     currentMonthKey,
@@ -467,7 +535,9 @@ if (typeof window !== 'undefined') {
     validateExpense,
     createExpense,
     addExpense,
+    deleteExpense,
     handleSave,
+    handleDelete,
     formatAmount,
     monthKey,
     currentMonthKey,
