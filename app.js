@@ -12,6 +12,21 @@ const STORAGE_KEY = 'expenses';
 const STORAGE_ERROR_MESSAGE = 'Your browser could not save your expenses';
 
 /**
+ * The four categories the selector offers, in order (Requirement 1.2).
+ */
+const CATEGORIES = ['Food', 'Travel', 'Bills', 'Other'];
+
+/**
+ * The validation messages, in the order the design checks them.
+ */
+const VALIDATION_MESSAGES = {
+  amountEmpty: 'Enter an amount',
+  amountNotPositive: 'Enter an amount greater than zero',
+  dateEmpty: 'Pick a date',
+  categoryEmpty: 'Pick a category',
+};
+
+/**
  * Return the localStorage object, or null when it cannot be reached.
  * @returns {Storage|null}
  */
@@ -106,9 +121,139 @@ function persistExpenses(expenses) {
 }
 
 /**
- * Wire the add form so a failed save shows the storage error message.
- * The form's own validation and add logic belong to a later task; this
- * only makes the storage failure visible on the page.
+ * Validate the form values in the design's order and return the first
+ * failure message, or null when all three values are valid.
+ * @param {{amount: string, category: string, date: string}} values
+ * @returns {string|null}
+ */
+function validateExpense(values) {
+  const amountText = values && values.amount != null ? String(values.amount).trim() : '';
+  if (amountText === '') {
+    return VALIDATION_MESSAGES.amountEmpty;
+  }
+  const amount = Number(amountText);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return VALIDATION_MESSAGES.amountNotPositive;
+  }
+  const dateText = values && values.date != null ? String(values.date).trim() : '';
+  if (dateText === '') {
+    return VALIDATION_MESSAGES.dateEmpty;
+  }
+  const category = values && values.category != null ? String(values.category).trim() : '';
+  if (category === '') {
+    return VALIDATION_MESSAGES.categoryEmpty;
+  }
+  return null;
+}
+
+/**
+ * Make a unique id for a new expense.
+ * @returns {string}
+ */
+function createId() {
+  return 'exp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+/**
+ * Build an expense record from validated form values.
+ * @param {{amount: string, category: string, date: string}} values
+ * @returns {{id: string, amount: number, category: string, date: string, createdAt: number}}
+ */
+function createExpense(values) {
+  return {
+    id: createId(),
+    amount: Number(String(values.amount).trim()),
+    category: String(values.category).trim(),
+    date: String(values.date).trim(),
+    createdAt: Date.now(),
+  };
+}
+
+/**
+ * Add an expense to the saved list and persist it.
+ * @param {Array<object>} expenses the current list
+ * @param {{amount: string, category: string, date: string}} values validated form values
+ * @returns {{expenses: Array<object>, expense: object, saved: boolean}}
+ */
+function addExpense(expenses, values) {
+  const expense = createExpense(values);
+  const next = (Array.isArray(expenses) ? expenses.slice() : []).concat(expense);
+  const saved = persistExpenses(next);
+  return { expenses: next, expense: expense, saved: saved };
+}
+
+/**
+ * Re-render the total and the list after a change. The rendering itself
+ * belongs to a later task; when those functions exist they are called.
+ * @param {Array<object>} expenses
+ */
+function renderAll(expenses) {
+  if (typeof renderTotal === 'function') {
+    renderTotal(expenses);
+  }
+  if (typeof renderList === 'function') {
+    renderList(expenses);
+  }
+}
+
+/**
+ * Read the form's field values.
+ * @param {HTMLFormElement} form
+ * @returns {{amount: string, category: string, date: string}}
+ */
+function readFormValues(form) {
+  const amountEl = form.querySelector('#amount');
+  const categoryEl = form.querySelector('#category');
+  const dateEl = form.querySelector('#date');
+  return {
+    amount: amountEl ? amountEl.value : '',
+    category: categoryEl ? categoryEl.value : '',
+    date: dateEl ? dateEl.value : '',
+  };
+}
+
+/**
+ * Clear the form's fields after a successful save.
+ * @param {HTMLFormElement} form
+ */
+function clearForm(form) {
+  if (typeof form.reset === 'function') {
+    form.reset();
+  } else {
+    ['#amount', '#category', '#date'].forEach(function (selector) {
+      const el = form.querySelector(selector);
+      if (el) {
+        el.value = '';
+      }
+    });
+  }
+}
+
+/**
+ * Handle a Save click: validate in order, show the first failure and add
+ * nothing, or add the expense, save it, re-render and clear the form.
+ * @param {HTMLFormElement} form
+ * @returns {object|null} the added expense, or null when validation failed.
+ */
+function handleSave(form) {
+  const values = readFormValues(form);
+  const error = validateExpense(values);
+  if (error) {
+    showFormMessage(error);
+    return null;
+  }
+
+  const result = addExpense(loadExpenses(), values);
+  if (result.saved) {
+    showFormMessage('');
+    renderAll(result.expenses);
+    clearForm(form);
+  }
+  return result.expense;
+}
+
+/**
+ * Wire the add form to the Save handler.
  */
 function initPage() {
   if (typeof document === 'undefined') {
@@ -120,8 +265,7 @@ function initPage() {
   }
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    const expenses = loadExpenses();
-    persistExpenses(expenses);
+    handleSave(form);
   });
 }
 
@@ -130,10 +274,16 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     STORAGE_KEY,
     STORAGE_ERROR_MESSAGE,
+    CATEGORIES,
+    VALIDATION_MESSAGES,
     loadExpenses,
     saveExpenses,
     persistExpenses,
     showFormMessage,
+    validateExpense,
+    createExpense,
+    addExpense,
+    handleSave,
   };
 }
 
@@ -141,10 +291,16 @@ if (typeof window !== 'undefined') {
   window.ExpenseStorage = {
     STORAGE_KEY,
     STORAGE_ERROR_MESSAGE,
+    CATEGORIES,
+    VALIDATION_MESSAGES,
     loadExpenses,
     saveExpenses,
     persistExpenses,
     showFormMessage,
+    validateExpense,
+    createExpense,
+    addExpense,
+    handleSave,
   };
 }
 
