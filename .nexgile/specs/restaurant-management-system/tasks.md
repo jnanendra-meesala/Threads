@@ -1,0 +1,151 @@
+# Tasks: Restaurant Management System
+
+- [ ] 1. Project setup
+  - [ ] 1.1 Project setup
+    - Create the monorepo skeleton: root `package.json` with `install`, `test` and `dev` scripts, `backend/` (FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, PyMySQL, bcrypt, PyJWT, pytest, pytest-playwright, Testcontainers), `frontend/` (React 18, TypeScript, Vite, Tailwind CSS, React Router, Vitest, React Testing Library), `e2e/` with `.gitkeep` that the unit test runner leaves out, `.gitignore` including `.env`, `.env.example`, `docker-compose.yml` with top-level `name: restaurant-management-system` and a MySQL 8 service, `README.md` with the Build and run commands, and the shared stylesheet with the Look and feel colours and font as CSS variables.
+    - Build the whole API from design.md: every endpoint in Authentication and roles, Tables, Reservations and customers, Menu, Orders and kitchen display, Billing, Stock and suppliers, Shifts, Dashboard and reports, and Settings, with the exact request and response fields, status codes and error messages; the Alembic migrations for every table in Data Models; the seed script with the six test logins that runs only on an empty database and never when `NODE_ENV` is `production`; the first owner account from `FIRST_OWNER_USERNAME` and `FIRST_OWNER_PASSWORD`; the retention cleanup job; and `/api/health`.
+    - Write the backend pytest suite against a throwaway MySQL container started by Testcontainers with the migrations applied, covering every endpoint and its error answers, plus the frontend Vitest smoke test and the Playwright config for `e2e/`.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 10.1, 10.2, 10.3, 10.4, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 12.1, 12.2, 12.3, 12.4, 12.5, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
+    - _Files: package.json, package-lock.json, README.md, .gitignore, .env.example, docker-compose.yml, backend/**, frontend/package.json, frontend/vite.config.ts, frontend/tsconfig.json, frontend/index.html, frontend/src/main.tsx, frontend/src/App.tsx, frontend/src/styles/theme.css, frontend/src/api/**, frontend/src/auth/**, frontend/src/components/AppShell.tsx, frontend/src/components/AppShell.module.css, frontend/src/test/setup.ts, e2e/**, playwright.config.ts_
+    - _Verify: npm install && npm test_
+    - _Area: setup_
+
+- [ ] 2. Sign in and role-based access
+  - [ ] 2.1 Sign in screen and role routing
+    - Build the Sign in screen at `/` with the restaurant name, username and password fields and a full-width Sign in button, centred on the Background; on success open the role's first screen (owner and manager: Management dashboard, receptionist and waiter: Tables, kitchen staff: Kitchen display, cashier: Billing); on failure show "Invalid username or password"; show the signed-in name and role and Sign out in the header; show "You do not have access to this screen" when a role opens a screen it may not see; show the "The app needs the restaurant network" banner when a request fails because the network is unavailable.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 13.6_
+    - _Depends: 1.1_
+    - _Files: frontend/src/screens/SignIn.tsx, frontend/src/screens/SignIn.module.css, frontend/src/screens/Forbidden.tsx, frontend/src/screens/Forbidden.module.css, frontend/src/auth/AuthContext.tsx, frontend/src/auth/RequireRole.tsx, frontend/src/api/client.ts, frontend/src/App.tsx, frontend/src/components/AppShell.tsx, frontend/src/components/AppShell.module.css, frontend/src/screens/SignIn.test.tsx_
+    - _Verify: npm test --workspace frontend -- SignIn_
+    - _Area: ui_
+
+- [ ] 3. Tables
+  - [ ] 3.1 Tables screen
+    - Build the Tables screen: a grid of table cards showing number, seats and a status pill, a status filter row above (two cards per row on a phone, four to six on desktop); clicking a free table shows Seat and sets it to seated; a seated table shows "This table is already seated" instead of seating a second party; clicking a seated table opens the order screen; a freed table can be seated again; the screen shows within 1 second.
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 5.6_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Tables.tsx, frontend/src/screens/Tables.module.css, frontend/src/screens/Tables.test.tsx_
+    - _Verify: npm test --workspace frontend -- Tables_
+    - _Area: ui_
+
+- [ ] 4. Reservations and customers
+  - [ ] 4.1 Reservations screen
+    - Build the Reservations screen: a date picker and the day's reservations with customer name, phone, party size, time, table and status, each row with Seat, No-show or Cancel as allowed; a New reservation panel showing free tables for the chosen date and time; saving a reservation as booked or showing "This table is not free at that time"; Seat sets the reservation and table to seated; No-show is available 15 minutes after the reservation time and frees the table; Cancel sets the reservation to cancelled and frees the table; a matching phone shows the customer's name and visits; stacked cards on a phone.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Reservations.tsx, frontend/src/screens/Reservations.module.css, frontend/src/screens/Reservations.test.tsx_
+    - _Verify: npm test --workspace frontend -- Reservations_
+    - _Area: ui_
+  - [ ] 4.2 Customers screen
+    - Build the Customers screen: a search field above a list of name, phone and visits; searching by name or phone shows only matching customers; a new phone creates a customer with visit count 1 and an existing phone adds 1 to the visit count.
+    - _Requirements: 10.1, 10.2, 10.3, 10.4_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Customers.tsx, frontend/src/screens/Customers.module.css, frontend/src/screens/Customers.test.tsx_
+    - _Verify: npm test --workspace frontend -- Customers_
+    - _Area: ui_
+
+- [ ] 5. Menu
+  - [ ] 5.1 Menu screen
+    - Build the Menu screen: category filter chips above a list of dishes with name, category, price, GST rate and an availability toggle; Add dish opens a form with recipe quantities; saving a dish or a price or GST change shows the new value; marking a dish unavailable hides it from the waiter's dish picker and marking it available shows it again; empty name or price not greater than zero shows "Enter a dish name and a price greater than zero"; a waiter or kitchen staff member trying to change a price or GST rate sees "Only a manager or the owner can change prices and GST rates"; stacked cards on a phone.
+    - _Requirements: 1.7, 1.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Menu.tsx, frontend/src/screens/Menu.module.css, frontend/src/screens/Menu.test.tsx_
+    - _Verify: npm test --workspace frontend -- Menu_
+    - _Area: ui_
+
+- [ ] 6. Orders and kitchen display
+  - [ ] 6.1 Order screen
+    - Build the Order screen: the table number and status at the top, a menu picker on the left (categories and dish buttons, unavailable dishes hidden) and the order ticket on the right with quantity steppers, total, Send to kitchen and Close order; Send to kitchen saves the order as open and updates the kitchen display within 1 second; editing an open order and sending again updates the kitchen display within 1 second; each dish shows ready when the kitchen marks it ready; Close order sets the order to closed, frees the table and shows it on the Billing screen; an empty order shows "Add at least one dish to the order"; on a phone the menu picker is a full-width list and the ticket is a bottom sheet; polls `GET /api/orders/kitchen` every 2 seconds.
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.7_
+    - _Depends: 1.1, 2.1, 3.1_
+    - _Files: frontend/src/screens/Order.tsx, frontend/src/screens/Order.module.css, frontend/src/screens/Order.test.tsx_
+    - _Verify: npm test --workspace frontend -- Order_
+    - _Area: ui_
+  - [ ] 6.2 Kitchen display
+    - Build the Kitchen display: columns of order tickets, oldest first, each with table number and dish rows with Start and Ready buttons; Start marks the dish started and Ready marks a started dish ready; new and edited orders appear within 1 second; a closed order is removed; one column on a phone; polls `GET /api/orders/kitchen` every 2 seconds.
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/KitchenDisplay.tsx, frontend/src/screens/KitchenDisplay.module.css, frontend/src/screens/KitchenDisplay.test.tsx_
+    - _Verify: npm test --workspace frontend -- KitchenDisplay_
+    - _Area: ui_
+
+- [ ] 7. Billing
+  - [ ] 7.1 Billing screen
+    - Build the Billing screen: a list of closed orders awaiting payment on the left and the selected bill on the right with each dish's price, subtotal, GST at each dish's rate and total in Indian rupees (a 5% GST dish priced 100 rupees shows 5 rupees of GST; a GST-exempt dish adds none); Print bill opens the browser print view; Mark paid sets the bill paid, records the sale in the day's figures and reduces recipe stock; Void sets an unpaid bill void and lets the cashier reissue a new bill; a paid bill shows "A paid bill cannot be voided"; the screen shows within 1 second; on a phone the bill opens as a full screen.
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Billing.tsx, frontend/src/screens/Billing.module.css, frontend/src/screens/Billing.test.tsx_
+    - _Verify: npm test --workspace frontend -- Billing_
+    - _Area: ui_
+
+- [ ] 8. Stock and suppliers
+  - [ ] 8.1 Stock screen
+    - Build the Stock screen: a list of stock items with name, unit, quantity, reorder level, supplier and status pill (in stock, low or out), an items-to-order section at the top, and Record delivery and Stock count buttons opening forms; a delivery adds the delivered quantity and shows the new quantity; a stock count shows the difference per item and saves the counted quantity; an item below its reorder level shows low and an item at zero shows out, both listed under items to order; a short or wrong delivery saves the difference and flags the supplier.
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Stock.tsx, frontend/src/screens/Stock.module.css, frontend/src/screens/Stock.test.tsx_
+    - _Verify: npm test --workspace frontend -- Stock_
+    - _Area: ui_
+  - [ ] 8.2 Suppliers screen
+    - Build the Suppliers screen: a list of suppliers with name, contact, items supplied, status and a flagged marker, with Add supplier and Edit forms that save and show the supplier in the list.
+    - _Requirements: 8.7, 8.8_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Suppliers.tsx, frontend/src/screens/Suppliers.module.css, frontend/src/screens/Suppliers.test.tsx_
+    - _Verify: npm test --workspace frontend -- Suppliers_
+    - _Area: ui_
+
+- [ ] 9. Staff shifts
+  - [ ] 9.1 Shifts screen
+    - Build the Shifts screen: a week picker and a rota grid by day and staff member with role, start, end and status; setting a shift saves it as planned; Publish rota makes the week's shifts visible to staff; a staff member sees only their own published shifts with Start and End buttons that record the start and end time; Swap moves a planned shift to another staff member; Hours worked shows each staff member's hours worked against rota hours for the week.
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Shifts.tsx, frontend/src/screens/Shifts.module.css, frontend/src/screens/Shifts.test.tsx_
+    - _Verify: npm test --workspace frontend -- Shifts_
+    - _Area: ui_
+
+- [ ] 10. Management dashboard and reports
+  - [ ] 10.1 Management dashboard
+    - Build the Management dashboard: a row of metric cards (orders, revenue, average kitchen time, table turnover, low stock, staff hours) each showing today's value, the first-weeks baseline and last week, with a small bar comparison; links to the Daily sales report and the Weekly and monthly report with period pickers; the dashboard shows within 3 seconds and polls every 30 seconds.
+    - _Requirements: 11.1, 11.2, 11.5_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Dashboard.tsx, frontend/src/screens/Dashboard.module.css, frontend/src/screens/Dashboard.test.tsx_
+    - _Verify: npm test --workspace frontend -- Dashboard_
+    - _Area: ui_
+  - [ ] 10.2 Reports screen
+    - Build the Reports screen: the Daily sales report showing the day's bills, subtotal, GST and total revenue fresh to the minute; the Weekly and monthly report showing sales and stock figures for the selected week or month fresh daily; clicking a period shows the figures for that period; the report shows within 3 seconds and polls every 30 seconds.
+    - _Requirements: 11.3, 11.4, 11.5, 11.6_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Reports.tsx, frontend/src/screens/Reports.module.css, frontend/src/screens/Reports.test.tsx_
+    - _Verify: npm test --workspace frontend -- Reports_
+    - _Area: ui_
+
+- [ ] 11. Application settings
+  - [ ] 11.1 Settings screen
+    - Build the Settings screen: the restaurant name field, the GST rate list and the staff accounts table with role selectors and Add staff; changing the restaurant name saves it and shows it in the header; adding a staff account with username, password and role lets that staff member sign in with that role; changing a role applies at the next sign-in; a non-owner sees "You do not have access to this screen".
+    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
+    - _Depends: 1.1, 2.1_
+    - _Files: frontend/src/screens/Settings.tsx, frontend/src/screens/Settings.module.css, frontend/src/screens/Settings.test.tsx_
+    - _Verify: npm test --workspace frontend -- Settings_
+    - _Area: ui_
+
+- [ ] 12. Scale, availability and data retention
+  - [ ] 12.1 Performance, retention and backup checks
+    - Write the backend tests that seed 40,000 orders and assert order actions answer within 1 second and reports within 3 seconds with 20 concurrent requests; assert the retention cleanup keeps bills for 7 years and reservations, shifts and customers for 2 years; assert the backup job keeps a backup no older than 15 minutes during service hours; assert the restore procedure recovers within 1 hour; and assert two signed-in devices read the same data.
+    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
+    - _Depends: 1.1_
+    - _Files: backend/tests/test_scale.py, backend/tests/test_retention.py, backend/tests/test_backup.py, backend/scripts/backup.py, backend/scripts/restore.py_
+    - _Verify: npm test --workspace backend -- test_scale_
+    - _Verify: npm test --workspace backend -- test_retention_
+    - _Verify: npm test --workspace backend -- test_backup_
+    - _Area: api_
+
+- [ ] 13. Deployment setup
+  - [ ] 13.1 Deployment setup
+    - Write the `Dockerfile` (build the React app, serve it and the API from FastAPI on one port), `.dockerignore`, `docker-compose.prod.yml` with the app image `restaurant-management-system:${APP_TAG}`, MySQL and Caddy for HTTPS, and a start command that runs the migrations, creates the first owner account from `FIRST_OWNER_USERNAME` and `FIRST_OWNER_PASSWORD` when both are set and no user exists, and never runs the seed script; secrets are read from environment variables only.
+    - _Requirements: 13.3, 13.4_
+    - _Depends: 1.1_
+    - _Files: Dockerfile, .dockerignore, docker-compose.prod.yml, Caddyfile, backend/scripts/create_owner.py_
+    - _Verify: docker compose -f docker-compose.prod.yml config --quiet --no-interpolate_
+    - _Verify: docker build -t restaurant-management-system:verify ._
+    - _Mode: devops_
+    - _Area: deploy_
