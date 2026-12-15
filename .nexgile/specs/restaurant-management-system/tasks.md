@@ -9,6 +9,7 @@
     - _Files: package.json, package-lock.json, README.md, .gitignore, .env.example, docker-compose.yml, backend/**, frontend/package.json, frontend/vite.config.ts, frontend/tsconfig.json, frontend/index.html, frontend/src/main.tsx, frontend/src/App.tsx, frontend/src/styles/theme.css, frontend/src/api/**, frontend/src/auth/**, frontend/src/components/AppShell.tsx, frontend/src/components/AppShell.module.css, frontend/src/test/setup.ts, e2e/**, playwright.config.ts_
     - _Verify: npm install && npm test_
     - _Area: setup_
+    - _Issue: #26_
 
 - [ ] 2. Sign in and role-based access
   - [ ] 2.1 Sign in screen and role routing
@@ -18,6 +19,7 @@
     - _Files: frontend/src/screens/SignIn.tsx, frontend/src/screens/SignIn.module.css, frontend/src/screens/Forbidden.tsx, frontend/src/screens/Forbidden.module.css, frontend/src/auth/AuthContext.tsx, frontend/src/auth/RequireRole.tsx, frontend/src/api/client.ts, frontend/src/App.tsx, frontend/src/components/AppShell.tsx, frontend/src/components/AppShell.module.css, frontend/src/screens/SignIn.test.tsx_
     - _Verify: npm test --workspace frontend -- SignIn_
     - _Area: ui_
+    - _Issue: #27_
 
 - [ ] 3. Tables
   - [ ] 3.1 Tables screen
@@ -27,6 +29,7 @@
     - _Files: frontend/src/screens/Tables.tsx, frontend/src/screens/Tables.module.css, frontend/src/screens/Tables.test.tsx_
     - _Verify: npm test --workspace frontend -- Tables_
     - _Area: ui_
+    - _Issue: #30_
 
 - [ ] 4. Reservations and customers
   - [ ] 4.1 Reservations screen
@@ -36,6 +39,7 @@
     - _Files: frontend/src/screens/Reservations.tsx, frontend/src/screens/Reservations.module.css, frontend/src/screens/Reservations.test.tsx_
     - _Verify: npm test --workspace frontend -- Reservations_
     - _Area: ui_
+    - _Issue: #31_
   - [ ] 4.2 Customers screen
     - Build the Customers screen: a search field above a list of name, phone and visits; searching by name or phone shows only matching customers; a new phone creates a customer with visit count 1 and an existing phone adds 1 to the visit count.
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
@@ -43,6 +47,7 @@
     - _Files: frontend/src/screens/Customers.tsx, frontend/src/screens/Customers.module.css, frontend/src/screens/Customers.test.tsx_
     - _Verify: npm test --workspace frontend -- Customers_
     - _Area: ui_
+    - _Issue: #32_
 
 - [ ] 5. Menu
   - [ ] 5.1 Menu screen
@@ -52,6 +57,7 @@
     - _Files: frontend/src/screens/Menu.tsx, frontend/src/screens/Menu.module.css, frontend/src/screens/Menu.test.tsx_
     - _Verify: npm test --workspace frontend -- Menu_
     - _Area: ui_
+    - _Issue: #33_
 
 - [ ] 6. Orders and kitchen display
   - [ ] 6.1 Order screen
@@ -61,6 +67,7 @@
     - _Files: frontend/src/screens/Order.tsx, frontend/src/screens/Order.module.css, frontend/src/screens/Order.test.tsx_
     - _Verify: npm test --workspace frontend -- Order_
     - _Area: ui_
+    - _Issue: #42_
   - [ ] 6.2 Kitchen display
     - Build the Kitchen display: columns of order tickets, oldest first, each with table number and dish rows with Start and Ready buttons; Start marks the dish started and Ready marks a started dish ready; new and edited orders appear within 1 second; a closed order is removed; one column on a phone; polls `GET /api/orders/kitchen` every 2 seconds.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
@@ -68,6 +75,7 @@
     - _Files: frontend/src/screens/KitchenDisplay.tsx, frontend/src/screens/KitchenDisplay.module.css, frontend/src/screens/KitchenDisplay.test.tsx_
     - _Verify: npm test --workspace frontend -- KitchenDisplay_
     - _Area: ui_
+    - _Issue: #34_
 
 - [ ] 7. Billing
   - [ ] 7.1 Billing screen
@@ -77,6 +85,7 @@
     - _Files: frontend/src/screens/Billing.tsx, frontend/src/screens/Billing.module.css, frontend/src/screens/Billing.test.tsx_
     - _Verify: npm test --workspace frontend -- Billing_
     - _Area: ui_
+    - _Issue: #35_
 
 - [ ] 8. Stock and suppliers
   - [ ] 8.1 Stock screen
@@ -86,6 +95,7 @@
     - _Files: frontend/src/screens/Stock.tsx, frontend/src/screens/Stock.module.css, frontend/src/screens/Stock.test.tsx_
     - _Verify: npm test --workspace frontend -- Stock_
     - _Area: ui_
+    - _Issue: #36_
   - [ ] 8.2 Suppliers screen
     - Build the Suppliers screen: a list of suppliers with name, contact, items supplied, status and a flagged marker, with Add supplier and Edit forms that save and show the supplier in the list.
     - _Requirements: 8.7, 8.8_
@@ -93,6 +103,7 @@
     - _Files: frontend/src/screens/Suppliers.tsx, frontend/src/screens/Suppliers.module.css, frontend/src/screens/Suppliers.test.tsx_
     - _Verify: npm test --workspace frontend -- Suppliers_
     - _Area: ui_
+    - _Issue: #37_
 
 - [ ] 9. Staff shifts
   - [ ] 9.1 Shifts screen
@@ -102,6 +113,7 @@
     - _Files: frontend/src/screens/Shifts.tsx, frontend/src/screens/Shifts.module.css, frontend/src/screens/Shifts.test.tsx_
     - _Verify: npm test --workspace frontend -- Shifts_
     - _Area: ui_
+    - _Issue: #38_
 
 - [ ] 10. Management dashboard and reports
   - [ ] 10.1 Management dashboard
@@ -111,6 +123,7 @@
     - _Files: frontend/src/screens/Dashboard.tsx, frontend/src/screens/Dashboard.module.css, frontend/src/screens/Dashboard.test.tsx_
     - _Verify: npm test --workspace frontend -- Dashboard_
     - _Area: ui_
+    - _Issue: #39_
   - [ ] 10.2 Reports screen
     - Build the Reports screen: the Daily sales report showing the day's bills, subtotal, GST and total revenue fresh to the minute; the Weekly and monthly report showing sales and stock figures for the selected week or month fresh daily; clicking a period shows the figures for that period; the report shows within 3 seconds and polls every 30 seconds.
     - _Requirements: 11.3, 11.4, 11.5, 11.6_
@@ -118,6 +131,7 @@
     - _Files: frontend/src/screens/Reports.tsx, frontend/src/screens/Reports.module.css, frontend/src/screens/Reports.test.tsx_
     - _Verify: npm test --workspace frontend -- Reports_
     - _Area: ui_
+    - _Issue: #40_
 
 - [ ] 11. Application settings
   - [ ] 11.1 Settings screen
@@ -127,6 +141,7 @@
     - _Files: frontend/src/screens/Settings.tsx, frontend/src/screens/Settings.module.css, frontend/src/screens/Settings.test.tsx_
     - _Verify: npm test --workspace frontend -- Settings_
     - _Area: ui_
+    - _Issue: #41_
 
 - [ ] 12. Scale, availability and data retention
   - [ ] 12.1 Performance, retention and backup checks
@@ -138,6 +153,7 @@
     - _Verify: npm test --workspace backend -- test_retention_
     - _Verify: npm test --workspace backend -- test_backup_
     - _Area: api_
+    - _Issue: #28_
 
 - [ ] 13. Deployment setup
   - [ ] 13.1 Deployment setup
@@ -149,3 +165,4 @@
     - _Verify: docker build -t restaurant-management-system:verify ._
     - _Mode: devops_
     - _Area: deploy_
+    - _Issue: #29_
